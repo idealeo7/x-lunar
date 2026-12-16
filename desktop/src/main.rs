@@ -1,0 +1,58 @@
+//! X-Lunar desktop build: the web app in a native window (WebView2 on Windows).
+//! The web files are compiled into the .exe and served from a custom `xlunar://` scheme,
+//! so the app works offline for its own files; streams still load from their providers.
+
+#![cfg_attr(all(not(debug_assertions), target_os = "windows"), windows_subsystem = "windows")]
+
+use include_dir::{include_dir, Dir};
+use tao::{
+    dpi::LogicalSize,
+    event::{Event, WindowEvent},
+    event_loop::{ControlFlow, EventLoop},
+    window::WindowBuilder,
+};
+use wry::{http::Response, WebViewBuilder};
+use std::borrow::Cow;
+
+static WEB: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/../web/public");
+
+fn serve(path: &str) -> Response<Cow<'static, [u8]>> {
+    let rel = path.trim_start_matches('/');
+    let rel = if rel.is_empty() { "index.html" } else { rel };
+    match WEB.get_file(rel) {
+        Some(file) => {
+            let mime = mime_guess::from_path(rel).first_or_octet_stream();
+            Response::builder()
+                .status(200)
+                .header("Content-Type", mime.as_ref())
+                .body(Cow::Borrowed(file.contents()))
+                .unwrap()
+        }
+        None => Response::builder()
+            .status(404)
+            .body(Cow::Borrowed(&b"Not found"[..]))
+            .unwrap(),
+    }
+}
+
+fn main() -> wry::Result<()> {
+    let event_loop = EventLoop::new();
+    let window = WindowBuilder::new()
+        .with_title("X-Lunar")
+        .with_inner_size(LogicalSize::new(1280.0, 800.0))
+        .with_min_inner_size(LogicalSize::new(360.0, 640.0))
+        .build(&event_loop)
+        .expect("failed to create window");
+
+    let _webview = WebViewBuilder::new()
+        .with_custom_protocol("xlunar".into(), |_id, req| serve(req.uri().path()))
+        .with_url("xlunar://localhost/index.html")
+        .build(&window)?;
+
+    event_loop.run(move |event, _, control_flow| {
+        *control_flow = ControlFlow::Wait;
+        if let Event::WindowEvent { event: WindowEvent::CloseRequested, .. } = event {
+            *control_flow = ControlFlow::Exit;
+        }
+    });
+}

@@ -16,8 +16,6 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
-
       - name: Repack APK with the updated web app
         run: python3 scripts/repack_apk.py base/X-Lunar-32.apk web unsigned.apk
 
@@ -29,7 +27,8 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
           if [ -n "${KEYSTORE_BASE64}" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > release.jks
             KS=release.jks; KSPASS="$KEYSTORE_PASSWORD"; ALIAS="$KEY_ALIAS"; KPASS="$KEY_PASSWORD"
