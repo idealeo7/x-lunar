@@ -55,7 +55,8 @@ jobs:
           cp Xinema-33.apk Xinema-android.apk
           gh release create "android-${GITHUB_RUN_NUMBER}" Xinema-android.apk \
             --title "Xinema APK build ${GITHUB_RUN_NUMBER}" \
-            --notes "Xinema for Android. Built from ${GITHUB_SHA}." --target "${GITHUB_SHA}" \
+            --notes "Xinema for Android. Built from ${GITHUB_SHA}." --target "${GITHUB_SHA}"
+          gh release edit "android-${GITHUB_RUN_NUMBER}" --prerelease=false --latest \
             --prerelease --target "${GITHUB_SHA}"
 
       - uses: actions/upload-artifact@v4
