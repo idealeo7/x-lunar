@@ -1,14 +1,25 @@
-# Xinema for Windows
+# Xinema
 
-Watch anime, movies and series in one window, with strict ad blocking.
+Watch anime, movies and series, with ad blocking.
 
 ## Download
 
-Get `Xinema-pc.exe` from the latest **Releases** page. It's a single file, so there's nothing to install. Runs on Windows 10 and 11.
+Get the latest build from the **Releases** page:
+- **Windows:** `Xinema-pc.exe`, a single file with nothing to install. Runs on Windows 10 and 11.
+- **Android:** `Xinema-android.apk`. Allow installs from your browser or file manager, then open the file.
 
-## Features
+## Android features
 
-- **Anime, movies and series** in three tabs, with a rounded tab bar.
+- **Anime, movies and series** from a rounded tab bar at the bottom.
+- **Genre chips** on Movies and Series.
+- **Servers button:** tap it to open the stream server list. Servers are named Server 1, Server 2, and so on.
+- **Ad blocking** that leaves stream providers alone, so streams keep playing.
+- **Settings menu:** each section opens on its own page, with colours, button style and motion.
+- **Saved titles** and cleared-cache controls under Settings > Data.
+
+## Windows features
+
+- **Anime, movies and series** from a rounded tab bar at the bottom.
 - **Genre chips** on Movies and Series.
 - **Servers button:** tap it to open the list of stream servers. Servers are named Server 1, Server 2, and so on.
 - **Strict ad blocking:**

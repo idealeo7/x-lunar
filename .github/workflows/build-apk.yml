@@ -52,9 +52,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "apk-${GITHUB_RUN_NUMBER}" Xinema-33.apk \
+          cp Xinema-33.apk Xinema-android.apk
+          gh release create "android-${GITHUB_RUN_NUMBER}" Xinema-android.apk \
             --title "Xinema APK build ${GITHUB_RUN_NUMBER}" \
-            --notes "Direct download of the Android APK. Built from ${GITHUB_SHA}." \
+            --notes "Xinema for Android. Built from ${GITHUB_SHA}." --target "${GITHUB_SHA}" \
             --prerelease --target "${GITHUB_SHA}"
 
       - uses: actions/upload-artifact@v4
