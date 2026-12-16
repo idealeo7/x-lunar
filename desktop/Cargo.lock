@@ -2547,6 +2547,8 @@ dependencies = [
  "include_dir",
  "mime_guess",
  "tao",
+ "webview2-com",
+ "windows",
  "wry",
 ]
 
