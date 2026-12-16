@@ -22,3 +22,6 @@ wry = "0.58.2"
 [target."cfg(windows)".dependencies]
 webview2-com = "0.39"
 windows = "0.62"
+
+[build-dependencies]
+winres = "0.1.12"
