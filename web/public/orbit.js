@@ -178,8 +178,8 @@ function profileRender(){
   <h2>Recent activity</h2>${S.log.length?`<ul class="pf-log">${S.log.slice(0,10).map(x=>`<li><b>+${x.n} XP</b><span>${esc(x.why)}</span><small>${ago(x.t)}</small></li>`).join("")}</ul>`:'<p class="xl-note">Nothing yet. Start a title to earn your first XP.</p>'}
  </section>`;
  $("#pfShare").onclick=async()=>{
-  const txt=`I'm level ${p.l} (${rank(p.l)}) on X-Lunar with a ${S.streak}-day streak!`,url=location.href.split("#")[0];
-  try{if(navigator.share){await navigator.share({title:"X-Lunar",text:txt,url});return}}catch(e){if(e?.name==="AbortError")return}
+  const txt=`I'm level ${p.l} (${rank(p.l)}) on Xinema with a ${S.streak}-day streak!`,url=location.href.split("#")[0];
+  try{if(navigator.share){await navigator.share({title:"Xinema",text:txt,url});return}}catch(e){if(e?.name==="AbortError")return}
   try{await navigator.clipboard.writeText(txt+" "+url);toast("share","Copied","Paste it anywhere to share",true)}catch{prompt("Copy this:",txt+" "+url)}
  };
  $("#pfReset").onclick=()=>{if(confirm("Reset your level, streak and badges on this device?")){S=blank();daily();save();profileRender();render()}};
@@ -200,8 +200,8 @@ window.accountView=el=>{
   <h2>Account stats</h2><div class="pf-stats">${tile(p.l,"level")}${tile(S.xp,"total XP")}${tile(S.streak,"day streak")}${tile(S.best,"best streak")}${tile(savedNow,"titles saved")}${tile(S.stats.started,"titles started")}${tile(S.stats.opened,"pages explored")}${tile(S.stats.peeks,"quick peeks")}${tile(S.stats.quests,"quests cleared")}${tile(got+" / "+BADGES.length,"badges")}${tile(S.stats.days,"days visited")}${tile(S.freeze,"streak shields")}</div>
   <div class="set-row"><span></span><button class="btn g" id="acReset" type="button">Reset progress</button></div></div>`;
  const sh=el.querySelector("#acShare");if(sh)sh.onclick=async()=>{
-  const txt=`I'm level ${p.l} (${rank(p.l)}) on X-Lunar with a ${S.streak}-day streak!`,url=location.href.split("#")[0];
-  try{if(navigator.share){await navigator.share({title:"X-Lunar",text:txt,url});return}}catch(e){if(e?.name==="AbortError")return}
+  const txt=`I'm level ${p.l} (${rank(p.l)}) on Xinema with a ${S.streak}-day streak!`,url=location.href.split("#")[0];
+  try{if(navigator.share){await navigator.share({title:"Xinema",text:txt,url});return}}catch(e){if(e?.name==="AbortError")return}
   try{await navigator.clipboard.writeText(txt+" "+url);toast("share","Copied","Paste it anywhere to share",true)}catch{prompt("Copy this:",txt+" "+url)}
  };
  const rs=el.querySelector("#acReset");if(rs)rs.onclick=()=>{if(confirm("Reset your level, streak and badges on this device?")){S=blank();daily();save();render()}};

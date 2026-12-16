@@ -16,7 +16,7 @@ function show(info){
  if(document.getElementById("xl-upd"))return;
  const d=document.createElement("div");d.id="xl-upd";d.setAttribute("role","dialog");d.setAttribute("aria-label","Update available");
  d.innerHTML=`<div class="xu-card"><div class="xu-badge">NEW</div><h2>Update available</h2>
-  <p class="mu">A newer version of X-Lunar is ready (build ${info.n}, you have ${cur}).</p>
+  <p class="mu">A newer version of Xinema is ready (build ${info.n}, you have ${cur}).</p>
   ${info.notes?`<p class="xu-notes"><b>What's new:</b> ${esc(info.notes).slice(0,400)}</p>`:""}
   <div class="xu-acts"><a class="btn" id="xuGo" href="${APK}" target="_blank" rel="noopener">Download update</a><button class="btn g" id="xuLater" type="button">Later</button></div>
   <small class="mu">After downloading, open the file to install. If Android asks, uninstall the old version first.</small></div>`;

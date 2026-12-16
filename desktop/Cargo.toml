@@ -4,7 +4,7 @@ version = "33.0.0"
 edition = "2021"
 
 [[bin]]
-name = "X-Lunar"
+name = "Xinema"
 path = "src/main.rs"
 
 [profile.release]

@@ -296,3 +296,20 @@ body:not(.mv-off) .hero:before{animation:mv-zoom 24s ease-in-out infinite altern
 .srv{border-radius:12px!important;background:#ffffff08!important;border:1px solid #ffffff1c!important;transition:transform .15s,box-shadow .15s,border-color .15s}
 .srv:hover{transform:translateY(-1px);border-color:var(--b1)!important}
 .srv:not(.g){background:linear-gradient(135deg,var(--b1),var(--b2))!important;color:#000!important;box-shadow:0 0 18px -4px var(--b1)}
+
+/* ---- Xinema: rounded-rectangle tab bar ---- */
+#tabs{border-radius:18px!important}
+#tabs a{border-radius:12px!important}
+#tabs a.on{border-radius:12px!important}
+/* ---- Server list: opened by the Servers button ---- */
+.srv-list[hidden]{display:none!important}
+.srv-toggle{display:inline-flex;align-items:center;gap:6px}
+.srv-toggle.open{border-color:var(--b1)}
+.srv-toggle .srv-cur{opacity:.7;font-weight:500}
+/* ---- Genre chips (replaces the dropdown on Movies and Series) ---- */
+.genre-chips{margin:8px 0 14px}
+.genre-chips button{flex:none;padding:7px 14px;border-radius:12px;font-size:13px;background:#ffffff0a;border:1px solid #ffffff1f;color:var(--mu);cursor:pointer;transition:.2s}
+.genre-chips button:hover{color:var(--fg);border-color:var(--b1)}
+.genre-chips button.on{color:#000;border-color:transparent;background:linear-gradient(120deg,var(--b1),var(--b2));font-weight:600}
+/* ---- Tab chips (Anime filters) match the same rounded style ---- */
+.chips a,.chips button{border-radius:12px}

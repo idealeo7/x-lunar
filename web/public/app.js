@@ -1,6 +1,6 @@
 "use strict";
 const $=s=>document.querySelector(s),app=$("#app");
-const APP_NAME="X-Lunar";
+const APP_NAME="Xinema";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const plain=h=>(h||"").replace(/<br\s*\/?>/gi,"\n").replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#039;/g,"'").trim();
 const title=t=>t?.english||t?.userPreferred||t?.romaji||t?.native||"Untitled";
@@ -25,7 +25,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const retryableStatus=s=>s===408||s===425||s===429||s>=500;
 const STATUS_MSG={
  400:"The server rejected the request (400).",
- 401:"The server asked for a login (401). X-Lunar only uses public sources, so please retry.",
+ 401:"The server asked for a login (401). Xinema only uses public sources, so please retry.",
  403:"The server blocked this request (403). AniList and other hosts sometimes block a region, network or IP for a few hours. Try another network (mobile data / Wi-Fi), a VPN, or DNS 1.1.1.1, then Retry.",
  404:"Not found on the server (404).",
  408:"The request timed out (408). Tap Retry.",
@@ -34,7 +34,7 @@ const STATUS_MSG={
  502:"Bad gateway (502) - the host is temporarily unreachable. Tap Retry.",
  503:"The host is busy or under maintenance (503). Tap Retry in a moment.",
  504:"The host took too long to answer (504). Tap Retry.",
- 505:"The host refused the connection protocol (HTTP 505). X-Lunar already retried automatically - this is a temporary host/CDN fault. Tap Retry or pick another chapter."
+ 505:"The host refused the connection protocol (HTTP 505). Xinema already retried automatically - this is a temporary host/CDN fault. Tap Retry or pick another chapter."
 };
 function friendlyError(e){
  if(!navigator.onLine)return"You appear to be offline. Check your connection and retry.";
@@ -154,7 +154,7 @@ const gridHTML=a=>a.length?`<div class="grid">${a.map(cardHTML).join("")}</div>`
 const QUIPS=["Warming up the moon. It's cold up there.","Pretending this takes longer than it does.","Hiding the spoilers. You're welcome.","Asking the servers nicely. Twice.","Counting your \"one more episode\" promises. It's 12.","Buffering your productivity. Already gone.","Reticulating splines. Nobody knows what those are.","Loading, so you can scroll for 40 minutes and rewatch something.","Dusting off the plot holes.","Teaching the moon to fetch.","Skipping the intro you would have skipped anyway.","Fun fact: this loading bar is decorative."];
 const loaderScene=()=>'<div class="ml-scene" aria-hidden="true"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><div class="ml-moon"><div class="ml-logo"><img src="icons/icon.svg" alt=""></div></div><div class="ml-shadow"></div></div>';
 const loading=()=>{const q=[...QUIPS].sort(()=>Math.random()-.5).slice(0,6);app.innerHTML=`<div class="loading-screen mloader" role="status" aria-live="polite">${loaderScene()}<span class="wm ml-wm" aria-label="${APP_NAME}"><b class="x">X</b><i class="d"></i><span class="l">LUNAR</span></span><div class="ml-quips">${q.map(x=>`<span>${esc(x)}</span>`).join("")}</div><div class="ml-bar"></div></div><div class="grid">${'<div class="sk c"></div>'.repeat(6)}</div>`};
-const fail=e=>app.innerHTML=`<div class="empty error-state"><strong>X-Lunar couldn't finish that request.</strong><p>${esc(friendlyError(e))}</p><button class="btn g" id="retryView">Retry now</button></div>`;
+const fail=e=>app.innerHTML=`<div class="empty error-state"><strong>Xinema couldn't finish that request.</strong><p>${esc(friendlyError(e))}</p><button class="btn g" id="retryView">Retry now</button></div>`;
 let settleErr=null;const settle=p=>p.catch(e=>{settleErr=settleErr||e;return[]});
 let routeSeq=0;const currentToken=()=>routeSeq;const stale=t=>t!==routeSeq;
 
@@ -222,7 +222,7 @@ const warmed=new Set();
 function warmCard(e){const l=e.target.closest?.("a.card");if(!l)return;const h=l.getAttribute("href")||"";if(warmed.has(h))return;warmed.add(h);const m=/^#\/(anime|series|movie)\/(.+)$/.exec(h);if(!m)return;const id=decodeURIComponent(m[2]);
  try{if(m[1]==="anime")details(id).catch(()=>{});else if(m[1]==="series")seriesMeta(id).catch(()=>{});else if(/^tt\d+$/.test(id))cineMeta(id).catch(()=>{})}catch{}}
 app.addEventListener("pointerdown",warmCard,{passive:true});app.addEventListener("pointerover",e=>{if(e.pointerType==="mouse")warmCard(e)},{passive:true});
-addEventListener("unhandledrejection",e=>{console.warn("X-Lunar:",e.reason);e.preventDefault()});
+addEventListener("unhandledrejection",e=>{console.warn("Xinema:",e.reason);e.preventDefault()});
 
 function library(){
  const s=store.get(),f=a=>a.map(x=>({...x}));

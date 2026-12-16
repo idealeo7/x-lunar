@@ -1,4 +1,4 @@
-//! X-Lunar desktop build: the web app in a native window (WebView2 on Windows).
+//! Xinema desktop build: the web app in a native window (WebView2 on Windows).
 //! The web files are compiled into the .exe and served from a custom `xlunar://` scheme,
 //! so the app works offline for its own files; streams still load from their providers.
 
@@ -49,7 +49,7 @@ fn serve(path: &str) -> Response<Cow<'static, [u8]>> {
 fn main() -> wry::Result<()> {
     let event_loop = EventLoop::new();
     let window = WindowBuilder::new()
-        .with_title("X-Lunar")
+        .with_title("Xinema")
         .with_inner_size(LogicalSize::new(1280.0, 800.0))
         .with_min_inner_size(LogicalSize::new(360.0, 640.0))
         .build(&event_loop)
@@ -126,7 +126,7 @@ mod winblock {
                         let response = env.CreateWebResourceResponse(
                             None,
                             403,
-                            &HSTRING::from("Blocked by X-Lunar"),
+                            &HSTRING::from("Blocked by Xinema"),
                             &HSTRING::from("Content-Type: text/plain"),
                         )?;
                         args.SetResponse(&response)?;

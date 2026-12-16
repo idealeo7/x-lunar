@@ -26,8 +26,12 @@ with zipfile.ZipFile(base) as zin, zipfile.ZipFile(out, "w") as zout:
     for info in zin.infolist():
         if skip(info.filename):
             continue
+        data = zin.read(info.filename)
+        if info.filename == "resources.arsc":
+            # App label: "X-Lunar" (7 bytes) becomes "Xinema " (7 bytes), so the table layout is unchanged.
+            data = data.replace(b"\x07\x07X-Lunar\x00", b"\x07\x07Xinema \x00", 1)
         ctype = zipfile.ZIP_STORED if STORED.match(info.filename) else zipfile.ZIP_DEFLATED
-        zout.writestr(zipfile.ZipInfo(info.filename, info.date_time), zin.read(info.filename), compress_type=ctype)
+        zout.writestr(zipfile.ZipInfo(info.filename, info.date_time), data, compress_type=ctype)
     for root, _, files in os.walk(PUBLIC_DIR):
         for f in files:
             full = os.path.join(root, f)

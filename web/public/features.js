@@ -1,6 +1,6 @@
 /* ---------- Watch tools ----------
-   1. Keyboard shortcuts on watch pages (site-level: they press X-Lunar's own controls).
-   2. X-Lunar control bar under every player: title, server, prev/next, reload, fullscreen.
+   1. Keyboard shortcuts on watch pages (site-level: they press Xinema's own controls).
+   2. Xinema control bar under every player: title, server, prev/next, reload, fullscreen.
       It sits beside the player, never over it, so the provider's own controls stay clickable.
    3. New-episode alerts for saved series: in-app toast plus a browser notification if allowed. */
 (()=>{
@@ -97,7 +97,7 @@ async function checkNew(){
     const ep=`S${last.v.season??"?"}E${last.v.episode??"?"}`,title=s.title||m.name||"Show";
     toast(`${title} · ${ep} is out`,"Tap to watch",s.id);
     if("Notification" in window&&Notification.permission==="granted"){
-     try{const n=new Notification(`${title} · ${ep} is out`,{body:"New episode on X-Lunar",tag:"xl-"+s.id});n.onclick=()=>{location.hash="#/series/"+encodeURIComponent(s.id);n.close()}}catch{}
+     try{const n=new Notification(`${title} · ${ep} is out`,{body:"New episode on Xinema",tag:"xl-"+s.id});n.onclick=()=>{location.hash="#/series/"+encodeURIComponent(s.id);n.close()}}catch{}
     }
    }
   }catch{}
@@ -115,4 +115,40 @@ function boot(){
  setInterval(checkNew,30*60*1000);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+
+/* ---- 4. Genre chips for Movies and Series (mirrors the hidden dropdown, so the page logic is unchanged) ---- */
+function genreChips(){
+ document.querySelectorAll("select#apGenre, select#srGenre").forEach(sel=>{
+  if(sel.dataset.chips)return;
+  sel.dataset.chips="1";sel.hidden=true;
+  const box=document.createElement("div");box.className="chips genre-chips";
+  const sync=()=>{
+   box.innerHTML=[...sel.options].map(o=>`<button type="button" data-v="${o.value.replace(/"/g,"&quot;")}">${o.textContent}</button>`).join("");
+   box.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===sel.value));
+  };
+  sel.after(box);sync();
+  box.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sel.value=b.dataset.v;sel.dispatchEvent(new Event("change",{bubbles:true}));sync()});
+  new MutationObserver(sync).observe(sel,{childList:true,subtree:true});
+ });
+}
+
+/* ---- 5. Servers button: the server list stays closed until the button is tapped ---- */
+function srvToggles(){
+ document.querySelectorAll(".srv-panel").forEach(p=>{
+  const list=p.querySelector(".srv-list"),head=p.querySelector(".srv-head");
+  if(!list||!head||head.dataset.tog)return;
+  head.dataset.tog="1";list.hidden=true;
+  const b=document.createElement("button");b.type="button";b.className="btn g srv-toggle";
+  b.innerHTML='Servers <span class="srv-cur"></span>';
+  b.addEventListener("click",()=>{list.hidden=!list.hidden;b.classList.toggle("open",!list.hidden)});
+  head.appendChild(b);
+ });
+ document.querySelectorAll(".srv-toggle").forEach(b=>{
+  const panel=b.closest(".srv-panel"),cur=panel?.querySelector(".srv-list .btn:not(.g) span");
+  const want=(cur?.textContent||"").trim();const el=b.querySelector(".srv-cur");
+  if(el&&el.textContent!==want)el.textContent=want;
+ });
+}
+new MutationObserver(()=>{genreChips();srvToggles()}).observe(document.getElementById("app")||document.body,{childList:true,subtree:true});
+genreChips();srvToggles();
 })();

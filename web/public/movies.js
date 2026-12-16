@@ -338,8 +338,8 @@ async function movieView(rawId){
    store.touch({cat:"movie",id:m.id,title,cover});
    app.innerHTML=`<div class="ap-detail"><a class="back" href="#/movies">${ic("arrow")} Back to movies</a><div class="ap-detail-head">${cover?safeImg(cover,"","ap-poster"):""}<div><p class="ap-kicker">NOW PLAYING</p><h1 class="dt">${esc(title)}</h1><p class="mu">${esc([m.year,m.format].filter(Boolean).join(" · ")||"Movie")}</p><button class="btn g" id="sv">${saved?ic("check")+" Saved":"Save"}</button></div></div>
    <div class="ap-watch-head"><h2>Watch movie</h2>${embed?`<div class="ap-player-actions"><button class="btn g" id="apReload" type="button">${ic("refresh")} Reload player</button><button class="btn" id="apFullscreen" type="button">${ic("full")} Fullscreen</button></div>`:""}</div>
-   <div class="ap-player-wrap" id="apPlayerWrap">${embed?`<iframe class="ap-player" id="apFrame" title="${esc(title)} player" src="${esc(embed)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="apPlayerLoading"><span class="spin"></span><span>Loading player inside X-Lunar…</span><small>If it stays blank, this stream provider may block embedded playback.</small></div>`:`<div class="empty">No stream server is available right now. Please try again later.</div>`}</div>
-   <p class="mu ap-footnote">The player stays inside X-Lunar. Playback depends on the third-party provider; some providers block in-app embedding or may not have a working stream for this title.</p></div>`;
+   <div class="ap-player-wrap" id="apPlayerWrap">${embed?`<iframe class="ap-player" id="apFrame" title="${esc(title)} player" src="${esc(embed)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="apPlayerLoading"><span class="spin"></span><span>Loading player inside Xinema…</span><small>If it stays blank, this stream provider may block embedded playback.</small></div>`:`<div class="empty">No stream server is available right now. Please try again later.</div>`}</div>
+   <p class="mu ap-footnote">The player stays inside Xinema. Playback depends on the third-party provider; some providers block in-app embedding or may not have a working stream for this title.</p></div>`;
    const sv=$("#sv");if(sv)sv.onclick=e=>{const on=store.toggle({cat:"movie",id:m.id,title,cover});e.currentTarget.innerHTML=on?ic("check")+" Saved":"Save"};
    if(m.soon){$(".ap-watch-head")?.remove();$("#apPlayerWrap").outerHTML=soonBlock(x0(m.raw?.release_date),"movie");$(".ap-footnote")?.remove();return}
    const frame=$("#apFrame"),reload=$("#apReload"),full=$("#apFullscreen"),loadingEl=$("#apPlayerLoading");
@@ -369,7 +369,7 @@ async function movieView(rawId){
  if(free){mountStreamLab($("#labBox"),info,iaJson);titleIds(info.title,info.year).then(ids=>{if(stale(token))return;const box=document.createElement("div");box.className="ap-player-wrap";$("#labBox")?.after(box);embedSwitch(box,info.title,movieList(ids.tmdb||"",ids.imdb||""),{autoPick:false})}).catch(()=>{});return}
  try{const mt=await cineMeta(rawId);const eb=$("#embBox");if(!stale(token)&&eb){eb.innerHTML='<h2>Stream</h2><div class="ap-player-wrap" id="embWrap"></div>';embedSwitch($("#embWrap"),info.title,movieList(mt.moviedb_id,rawId),{autoPick:true});const wb=$("#watchBox");if(wb){wb.hidden=true;if(wb.previousElementSibling?.tagName==="H2")wb.previousElementSibling.hidden=true}}}catch{}
  const fb=$("#freeBox");
- const none=()=>{if(!stale(token)&&fb)fb.innerHTML=`<p class="mu">No free, legal full-length copy was found for this title. X-Lunar only streams films that are free to watch.</p>${ext(jw,"Find where to watch")}`};
+ const none=()=>{if(!stale(token)&&fb)fb.innerHTML=`<p class="mu">No free, legal full-length copy was found for this title. Xinema only streams films that are free to watch.</p>${ext(jw,"Find where to watch")}`};
  try{
   const hit=await iaFindFree(info.title,info.year);
   if(stale(token)||!fb)return;
@@ -445,7 +445,7 @@ const animeMap=m=>cached("am:"+m.id,864e5,async()=>{
 /* Shown when no automatic match exists: search the stream catalog by hand; the pick is remembered. */
 function animeNoMatch(id,m,token,offline){
  app.innerHTML=`<a class="back" href="#/anime/${id}">${ic("arrow")} ${esc(m.title)}</a><h2>${esc(m.title)}</h2>
- <p class="empty" style="margin:0 0 14px">${offline?"Couldn't reach the stream catalog. Check your connection, then retry.":"This title isn't linked to the stream catalog yet. Search for it below and pick the matching show. X-Lunar will remember your choice."}</p>
+ <p class="empty" style="margin:0 0 14px">${offline?"Couldn't reach the stream catalog. Check your connection, then retry.":"This title isn't linked to the stream catalog yet. Search for it below and pick the matching show. Xinema will remember your choice."}</p>
  <form class="ap-search" id="amForm"><input id="amQ" type="search" value="${esc(m.romaji||m.title)}" aria-label="Search the stream catalog" autocomplete="off"><button class="btn" type="submit">Search</button><button class="btn g" id="amRetry" type="button">${ic("refresh")} Retry</button></form>
  <div class="srv-list" id="amRes" style="margin-top:14px"></div>`;
  const res=$("#amRes");

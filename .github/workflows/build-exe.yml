@@ -5,6 +5,9 @@ on:
     branches: [apk-build-33]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -21,7 +24,18 @@ jobs:
         working-directory: desktop
         run: cargo build --release --locked
 
+      - name: Publish direct download
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp desktop/target/release/Xinema.exe Xinema-33.exe
+          gh release create "exe-${GITHUB_RUN_NUMBER}" Xinema-33.exe \
+            --title "Xinema Windows build ${GITHUB_RUN_NUMBER}" \
+            --notes "Direct download of Xinema.exe (Windows). Built from ${GITHUB_SHA}." \
+            --prerelease --target "${GITHUB_SHA}"
+
       - uses: actions/upload-artifact@v4
         with:
-          name: X-Lunar-windows
-          path: desktop/target/release/X-Lunar.exe
+          name: Xinema-windows
+          path: desktop/target/release/Xinema.exe

@@ -5,6 +5,9 @@ on:
     branches: [apk-build-33]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,7 +35,6 @@ jobs:
           if [ -n "${KEYSTORE_BASE64}" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > release.jks
             KS=release.jks; KSPASS="$KEYSTORE_PASSWORD"; ALIAS="$KEY_ALIAS"; KPASS="$KEY_PASSWORD"
-            SUFFIX=""
           else
             # No release key configured: sign with a throwaway key. Installs fine, but Android
             # will not update an install made with the release key.
@@ -40,14 +42,22 @@ jobs:
             keytool -genkeypair -v -keystore debug.jks -storepass android -keypass android \
               -alias debug -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=X-Lunar debug" >/dev/null
             KS=debug.jks; KSPASS=android; ALIAS=debug; KPASS=android
-            SUFFIX="-debugkey"
           fi
           "$BT/zipalign" -p -f 4 unsigned.apk aligned.apk
           "$BT/apksigner" sign --ks "$KS" --ks-pass pass:"$KSPASS" --ks-key-alias "$ALIAS" \
-            --key-pass pass:"$KPASS" --out X-Lunar-33${SUFFIX}.apk aligned.apk
-          "$BT/apksigner" verify --verbose X-Lunar-33${SUFFIX}.apk
+            --key-pass pass:"$KPASS" --out Xinema-33.apk aligned.apk
+          "$BT/apksigner" verify --verbose Xinema-33.apk
+
+      - name: Publish direct download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "apk-${GITHUB_RUN_NUMBER}" Xinema-33.apk \
+            --title "Xinema APK build ${GITHUB_RUN_NUMBER}" \
+            --notes "Direct download of the Android APK. Built from ${GITHUB_SHA}." \
+            --prerelease --target "${GITHUB_SHA}"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: X-Lunar-33
-          path: X-Lunar-33*.apk
+          name: Xinema-33
+          path: Xinema-33*.apk
