@@ -300,7 +300,7 @@ async function moviesTab(q){
  }
  async function load(reset=false){
   if(loadingNow||stale(token))return;loadingNow=true;btn.hidden=true;st.hidden=false;
-  st.innerHTML='<span class="inline-loader"><span class="logo-loader mini"><img src="icons/icon.svg" alt=""></span> Loading movies…</span>';
+  st.innerHTML='<span class="inline-loader"><span class="logo-loader mini"><img src="icons/icon.png" alt=""></span> Loading movies…</span>';
   if(reset){page=1;total=0;all=[];grid.innerHTML=""}
   try{
    const data=await apMovies({page,genre:activeGenre});if(stale(token))return;
@@ -315,7 +315,7 @@ async function moviesTab(q){
  async function runSearch(){
   searchText=queryInput.value.trim();const seq=++searchSeq;
   if(searchText.length<2){searchRes=[];draw();return}
-  st.hidden=false;st.innerHTML='<span class="inline-loader"><span class="logo-loader mini"><img src="icons/icon.svg" alt=""></span> Searching all movies…</span>';
+  st.hidden=false;st.innerHTML='<span class="inline-loader"><span class="logo-loader mini"><img src="icons/icon.png" alt=""></span> Searching all movies…</span>';
   const needle=searchText.toLocaleLowerCase();
   const [cine,loc]=await Promise.all([cineCatalog("popular",{search:searchText}).catch(()=>[]),Promise.resolve(all.filter(x=>x.title.toLocaleLowerCase().includes(needle)))]);
   if(seq!==searchSeq||stale(token))return;

@@ -47,7 +47,7 @@ async function seriesTab(q){
  async function load(reset=false){
   if(busy||stale(token))return;busy=true;const my=++seq;btn.hidden=true;
   if(reset){all=[];more=true;grid.innerHTML=""}
-  st.hidden=false;st.innerHTML='<span class="inline-loader"><span class="logo-loader mini"><img src="icons/icon.svg" alt=""></span> Loading series…</span>';
+  st.hidden=false;st.innerHTML='<span class="inline-loader"><span class="logo-loader mini"><img src="icons/icon.png" alt=""></span> Loading series…</span>';
   try{
    const items=await seriesCatalog("popular",{genre:term?"":genre,search:term,skip:all.length});
    if(stale(token)||my!==seq)return;

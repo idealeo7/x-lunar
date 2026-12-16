@@ -152,7 +152,7 @@ const cardHTML=c=>`<a class="card" href="#/${c.cat}/${c.id}"><div class="pw${c.s
 const rowHTML=(h,a)=>a?.length?`<h2>${h}</h2><div class="row">${a.map(cardHTML).join("")}</div>`:"";
 const gridHTML=a=>a.length?`<div class="grid">${a.map(cardHTML).join("")}</div>`:'<p class="empty">Nothing here yet.</p>';
 const QUIPS=["Warming up the moon. It's cold up there.","Pretending this takes longer than it does.","Hiding the spoilers. You're welcome.","Asking the servers nicely. Twice.","Counting your \"one more episode\" promises. It's 12.","Buffering your productivity. Already gone.","Reticulating splines. Nobody knows what those are.","Loading, so you can scroll for 40 minutes and rewatch something.","Dusting off the plot holes.","Teaching the moon to fetch.","Skipping the intro you would have skipped anyway.","Fun fact: this loading bar is decorative."];
-const loaderScene=()=>'<div class="ml-scene" aria-hidden="true"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><div class="ml-moon"><div class="ml-logo"><img src="icons/icon.svg" alt=""></div></div><div class="ml-shadow"></div></div>';
+const loaderScene=()=>'<div class="ml-scene" aria-hidden="true"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><div class="ml-moon"><div class="ml-logo"><img src="icons/icon.png" alt=""></div></div><div class="ml-shadow"></div></div>';
 const loading=()=>{const q=[...QUIPS].sort(()=>Math.random()-.5).slice(0,6);app.innerHTML=`<div class="loading-screen mloader" role="status" aria-live="polite">${loaderScene()}<span class="wm ml-wm" aria-label="${APP_NAME}"><b class="x">X</b><i class="d"></i><span class="l">LUNAR</span></span><div class="ml-quips">${q.map(x=>`<span>${esc(x)}</span>`).join("")}</div><div class="ml-bar"></div></div><div class="grid">${'<div class="sk c"></div>'.repeat(6)}</div>`};
 const fail=e=>app.innerHTML=`<div class="empty error-state"><strong>Xinema couldn't finish that request.</strong><p>${esc(friendlyError(e))}</p><button class="btn g" id="retryView">Retry now</button></div>`;
 let settleErr=null;const settle=p=>p.catch(e=>{settleErr=settleErr||e;return[]});
@@ -240,15 +240,18 @@ function savedView(){
  const c=$("#savedChips");if(c)c.onclick=e=>{const b=e.target.closest("button[data-f]");if(!b)return;savedFilter=b.dataset.f;savedView()};
 }
 
-let setTab="style";
+let setTab="menu";
 const SET_TABS=[["account","Account"],["style","Style"],["buttons","Buttons"],["accent","Accent"],["info","Info colour"],["data","Data"],["about","About"]];
 const switchRow=(id,label,hint,on)=>`<div class="set-row"><label for="${id}">${label}<small>${hint}</small></label><span class="switch"><input type="checkbox" id="${id}" ${on?"checked":""}><span></span></span></div>`;
 const swatchGrid=(id,list,cur)=>`<div class="swatches" id="${id}">${list.map(([n,c])=>`<button type="button" class="swatch${c.toLowerCase()===cur.toLowerCase()?" on":""}" data-c="${c}" style="--s1:${c};--s2:${c}"><i></i>${n}</button>`).join("")}</div>`;
 function settingsView(){
- const tabs=SET_TABS.map(([k,n])=>`<button type="button" class="${k===setTab?"on":""}" data-t="${k}">${n}</button>`).join("");
- app.innerHTML=`<section class="set-page"><h1>Settings</h1><p class="mu">Make ${APP_NAME} yours. Everything is saved on this device.</p><div class="set-tabs" id="setTabs">${tabs}</div><div id="setBody"></div></section>`;
- $("#setTabs").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;setTab=b.dataset.t;document.querySelectorAll("#setTabs button").forEach(x=>x.classList.toggle("on",x===b));settingsBody()};
- settingsBody();
+ const menu=setTab==="menu",cur=SET_TABS.find(([k])=>k===setTab);
+ const head=menu?`<h1>Settings</h1><p class="mu">Make ${APP_NAME} yours. Everything is saved on this device.</p>`
+  :`<button type="button" class="btn g set-back" data-t="menu">&lsaquo; Settings</button><h1>${cur?cur[1]:"Settings"}</h1>`;
+ const list=menu?`<div class="set-menu">${SET_TABS.map(([k,n])=>`<button type="button" class="btn set-menu-btn" data-t="${k}">${n}</button>`).join("")}</div>`:"";
+ app.innerHTML=`<section class="set-page">${head}${list}<div id="setBody"></div></section>`;
+ app.querySelector(".set-page").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;setTab=b.dataset.t;settingsView()};
+ if(!menu)settingsBody();
 }
 const previewHTML=()=>`<div class="set-card preview-card"><h2>Preview</h2><div class="preview-row"><button class="btn" type="button">${ic("play")} Primary</button><button class="btn g" type="button">${ic("check")} Secondary</button><span class="chips" style="margin:0"><a class="on" href="#/settings">Active</a><a href="#/settings">Chip</a></span></div></div>`;
 function settingsBody(){
@@ -273,7 +276,7 @@ function settingsBody(){
  else if(setTab==="data")h=`<div class="set-card"><h2>Data</h2><p class="mu">Your Library and watch progress live only on this device.</p>
   <div class="set-row"><label>Saved titles &amp; continue watching</label><button class="btn g" id="clrLib" type="button">Clear</button></div>
   <div class="set-row"><label>Cached catalog data</label><button class="btn g" id="clrCache" type="button">Clear cache</button></div></div>`;
- else h=`<div class="set-card about"><div class="info-logo logo-loader"><img src="icons/icon.svg" alt=""></div><h2>${APP_NAME}</h2><p class="mu">Anime, movies &amp; series.</p>
+ else h=`<div class="set-card about"><div class="info-logo logo-loader"><img src="icons/icon.png" alt=""></div><h2>${APP_NAME}</h2><p class="mu">Anime, movies &amp; series.</p>
   <div class="info-card"><p><b>OWNER :</b> HAISAM</p><p><b>MADE IN 2026</b></p><p class="mu">${APP_NAME} uses public endpoints and does not require an account.</p></div>
   <div class="info-card"><div class="set-row"><label>App version<small id="verTxt">${window.xlBuild?"Build "+window.xlBuild:"Web version"}</small></label><button class="btn g" id="chkUpd" type="button">Check for updates</button></div></div>
   <h2>Sources</h2><ul class="info-list"><li>Anime catalog: AniList, with Jikan (MyAnimeList) as automatic backup.</li><li>Movie &amp; series catalog: Cinemeta and AnyPlay public APIs (no API key).</li><li>Playback: third-party streaming embeds; availability may vary by title and region.</li><li>Free public-domain films come from the Internet Archive.</li><li>Parallel requests plus in-memory and service-worker caching.</li></ul></div>`;
@@ -299,7 +302,7 @@ async function catalogTab(cat,q){
  const token=currentToken();const list=FILTERS[cat],cur=list.find(f=>f[0]===q.get("f"))||list[0],type=cat.toUpperCase(),[sort,seas]=cur[2]();
  app.innerHTML=`<h1 class="ph-title">Anime</h1><div class="chips">${list.map(f=>`<a class="${f===cur?"on":""}" href="#/${cat}?f=${f[0]}">${f[1]}</a>`).join("")}</div><div class="grid" id="cg"></div><p class="empty" id="cs2">Loading…</p><button class="btn g more" id="cm" hidden>Load more</button>`;
  let page=1;const grid=$("#cg"),st=$("#cs2"),btn=$("#cm"),seen=new Set(),PER=30;
- async function load(){if(stale(token))return;btn.hidden=true;st.hidden=false;st.innerHTML=`<span class="inline-loader"><span class="logo-loader mini"><img src="icons/icon.svg" alt=""></span> Loading… (allegedly)</span>`;try{const items=(await browse(type,sort,PER,seas,page)).filter(x=>!seen.has(x.id));if(stale(token))return;items.forEach(x=>seen.add(x.id));grid.insertAdjacentHTML("beforeend",items.map(cardHTML).join(""));st.hidden=seen.size>0;if(!seen.size)st.textContent="Nothing here yet.";btn.hidden=items.length===0&&page>1;page++;btn.textContent="Load more"}catch(e){if(stale(token))return;st.hidden=false;console.error(e);st.textContent=friendlyError(e);btn.hidden=false;btn.textContent="Retry"}}
+ async function load(){if(stale(token))return;btn.hidden=true;st.hidden=false;st.innerHTML=`<span class="inline-loader"><span class="logo-loader mini"><img src="icons/icon.png" alt=""></span> Loading… (allegedly)</span>`;try{const items=(await browse(type,sort,PER,seas,page)).filter(x=>!seen.has(x.id));if(stale(token))return;items.forEach(x=>seen.add(x.id));grid.insertAdjacentHTML("beforeend",items.map(cardHTML).join(""));st.hidden=seen.size>0;if(!seen.size)st.textContent="Nothing here yet.";btn.hidden=items.length===0&&page>1;page++;btn.textContent="Load more"}catch(e){if(stale(token))return;st.hidden=false;console.error(e);st.textContent=friendlyError(e);btn.hidden=false;btn.textContent="Retry"}}
  btn.onclick=load;await load();
 }
 

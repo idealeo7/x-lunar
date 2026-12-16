@@ -242,3 +242,9 @@ html.no3d .brand .wm.big{transform:none}
 .ml-scene .ml-ring.r2{--rc:#8b92a0!important}
 .ml-scene .ml-ring.r3{--rc:#ffffff!important}
 .ml-bar:after{background:linear-gradient(90deg,transparent,#d7dbe4,#ffffff,transparent)!important}
+
+/* ---- Xinema icon: soft white glow wherever the mark appears ---- */
+.logo-mark,.ml-logo img,.info-logo img{filter:drop-shadow(0 0 6px #ffffffaa) drop-shadow(0 0 16px #ffffff55)}
+.set-menu{display:grid;gap:10px;margin-top:14px}
+.set-menu-btn{text-align:left;justify-content:flex-start}
+.set-back{margin-bottom:6px}
