@@ -11,6 +11,9 @@ import sys, zipfile, os, re
 base, webdir, out = sys.argv[1:4]
 ADBLOCK_DIR = os.path.join(webdir, "adblock")
 PUBLIC_DIR = os.path.join(webdir, "public")
+# Launcher icon PNGs, keyed by their file name inside the APK's res/ folder.
+LAUNCHER_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "native", "launcher")
+LAUNCHER = {f: os.path.join(LAUNCHER_DIR, f) for f in os.listdir(LAUNCHER_DIR)} if os.path.isdir(LAUNCHER_DIR) else {}
 
 # Entries that must stay uncompressed for Android (resources table and native libs).
 STORED = re.compile(r"^(resources\.arsc$|lib/)")
@@ -27,6 +30,9 @@ with zipfile.ZipFile(base) as zin, zipfile.ZipFile(out, "w") as zout:
         if skip(info.filename):
             continue
         data = zin.read(info.filename)
+        if info.filename.startswith("res/") and os.path.basename(info.filename) in LAUNCHER:
+            with open(LAUNCHER[os.path.basename(info.filename)], "rb") as fh:
+                data = fh.read()
         if info.filename == "resources.arsc":
             # App label: "X-Lunar" (7 bytes) becomes "Xinema " (7 bytes), so the table layout is unchanged.
             data = data.replace(b"\x07\x07X-Lunar\x00", b"\x07\x07Xinema \x00", 1)

@@ -248,7 +248,8 @@ function settingsView(){
  const menu=setTab==="menu",cur=SET_TABS.find(([k])=>k===setTab);
  const head=menu?`<h1>Settings</h1><p class="mu">Make ${APP_NAME} yours. Everything is saved on this device.</p>`
   :`<button type="button" class="btn g set-back" data-t="menu">&lsaquo; Settings</button><h1>${cur?cur[1]:"Settings"}</h1>`;
- const list=menu?`<div class="set-menu">${SET_TABS.map(([k,n])=>`<button type="button" class="btn set-menu-btn" data-t="${k}">${n}</button>`).join("")}</div>`:"";
+ const SET_MENU={account:["star","Account","Profile, stats and level on this device"],style:["sliders","Style","Filled or outlined buttons, glass and motion"],buttons:["check","Buttons","Main and second button colours"],accent:["bolt","Accent","Colour for icons, chips and borders"],info:["tv","Info colour","Colour of secondary text"],data:["refresh","Data","Clear saved titles and cached catalog"],about:["film","About","Version, sources and credits"]};
+ const list=menu?`<div class="set-menu">${SET_TABS.map(([k])=>{const [icon,n,d]=SET_MENU[k]||["star",k,""];return `<button type="button" class="set-menu-btn" data-t="${k}"><span class="sm-ic">${ic(icon)}</span><span class="sm-txt"><b>${n}</b><small>${d}</small></span><span class="sm-go">${ic("right")}</span></button>`}).join("")}</div>`:"";
  app.innerHTML=`<section class="set-page">${head}${list}<div id="setBody"></div></section>`;
  app.querySelector(".set-page").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;setTab=b.dataset.t;settingsView()};
  if(!menu)settingsBody();
