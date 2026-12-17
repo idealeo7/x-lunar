@@ -267,3 +267,10 @@ html.no3d .brand .wm.big{transform:none}
 
 /* ---- Xinema wordmark: no dash between X and INEMA ---- */
 .wm .d{display:none}
+
+/* ---- Visual pass: slow aurora behind the app, shine on buttons ---- */
+body::after{content:"";position:fixed;inset:-20%;pointer-events:none;z-index:-1;background:radial-gradient(40% 30% at 20% 30%,#ffffff12,transparent 70%),radial-gradient(35% 25% at 80% 70%,#8b92a01a,transparent 70%);animation:xl-aurora 18s ease-in-out infinite alternate}
+@keyframes xl-aurora{to{transform:translate(4%,-3%) scale(1.05)}}
+.btn{position:relative;overflow:hidden}
+.btn:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffffff33 50%,transparent 70%);transform:translateX(-100%);transition:transform .7s;pointer-events:none}
+.btn:hover:before{transform:translateX(100%)}
