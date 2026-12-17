@@ -1,0 +1,93 @@
+name: Release
+
+on:
+  push:
+    branches: [apk-build-33]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Repack APK with the updated web app
+        run: python3 scripts/repack_apk.py base/X-Lunar-32.apk web unsigned.apk
+
+      - name: Align and sign with the permanent release key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_BASE64}" ]; then
+            echo "::error::KEYSTORE_BASE64 secret is missing. Add the permanent release key before building."
+            exit 1
+          fi
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
+          echo "$KEYSTORE_BASE64" | base64 -d > release.jks
+          "$BT/zipalign" -p -f 4 unsigned.apk aligned.apk
+          "$BT/apksigner" sign --ks release.jks --ks-pass pass:"$KEYSTORE_PASSWORD" \
+            --ks-key-alias "$KEY_ALIAS" --key-pass pass:"$KEY_PASSWORD" \
+            --out Xinema-android.apk aligned.apk
+          "$BT/apksigner" verify --verbose Xinema-android.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: Xinema-android.apk
+
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+
+      - name: Build Xinema.exe
+        working-directory: desktop
+        run: cargo build --release --locked
+
+      - name: Copy the exe
+        shell: bash
+        run: cp desktop/target/release/Xinema.exe Xinema-pc.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pc
+          path: Xinema-pc.exe
+
+  release:
+    needs: [apk, exe]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish one release with both files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="xinema-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" dist/Xinema-android.apk dist/Xinema-pc.exe \
+            --title "Xinema ${GITHUB_RUN_NUMBER}" \
+            --notes "Xinema for Android (.apk) and Windows (.exe). Built from ${GITHUB_SHA}." \
+            --target "${GITHUB_SHA}" --latest
+          gh release edit "$TAG" --prerelease=false

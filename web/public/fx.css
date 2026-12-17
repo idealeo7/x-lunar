@@ -103,7 +103,8 @@ html.glow .hs-nav{box-shadow:0 0 14px color-mix(in srgb,var(--b1) 50%,transparen
 .ml-scene{position:relative;width:150px;height:150px;display:grid;place-items:center;perspective:800px;transform-style:preserve-3d;margin:8px 0 6px}
 .ml-moon{position:relative;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;transform-style:preserve-3d;background:radial-gradient(circle at 32% 28%,#fff 0,color-mix(in srgb,var(--b1) 36%,#eef0f8) 34%,color-mix(in srgb,var(--b2) 58%,#1b1e32) 76%,#0b0d18 100%);box-shadow:inset -10px -12px 22px #000a,inset 6px 6px 14px #fff6,0 0 36px -2px color-mix(in srgb,var(--b1) 58%,transparent),0 0 90px -10px color-mix(in srgb,var(--b2) 60%,transparent);animation:ml-bob 3.2s ease-in-out infinite}
 .ml-moon:before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 64% 36%,#0003 0 8%,#0000 9%),radial-gradient(circle at 34% 68%,#0003 0 12%,#0000 13%),radial-gradient(circle at 72% 72%,#0002 0 6%,#0000 7%),radial-gradient(circle at 30% 30%,#0002 0 5%,#0000 6%)}
-.ml-logo{position:relative;width:44px;height:44px;transform-style:preserve-3d;animation:ml-flip 3.2s cubic-bezier(.6,0,.3,1) infinite}
+.ml-logo{position:relative;width:44px;height:44px;animation:ml-spin 3.2s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes ml-spin{0%,22%{transform:rotate(0)}62%,100%{transform:rotate(360deg)}}
 .ml-logo img{width:100%;height:100%;display:block;border-radius:12px;box-shadow:0 8px 20px #000a}
 .ml-ring{--rc:var(--b1);--tx:72deg;--ty:0deg;--sp:2.6s;position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--rc) 55%,transparent);pointer-events:none;transform:rotateX(var(--tx)) rotateY(var(--ty)) rotateZ(0);animation:ml-orbit var(--sp) linear infinite}
 .ml-ring i{position:absolute;left:50%;top:-6px;width:11px;height:11px;margin-left:-5px;border-radius:50%;background:var(--rc);box-shadow:0 0 12px var(--rc),0 0 26px var(--rc)}
@@ -263,3 +264,6 @@ html.no3d .brand .wm.big{transform:none}
 .sm-go .ic{width:18px;height:18px}
 .set-menu-btn:hover .sm-go{opacity:1}
 .set-page h1{background:linear-gradient(90deg,#ffffff,#9aa3b5);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px #ffffff30)}
+
+/* ---- Xinema wordmark: no dash between X and INEMA ---- */
+.wm .d{display:none}
