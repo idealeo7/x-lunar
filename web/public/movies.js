@@ -284,7 +284,7 @@ const MFILTERS=[["free","Watch free"],["popular","Popular"],["new","New"],["top"
 const GENRES=["Action","Adventure","Animation","Comedy","Crime","Documentary","Drama","Family","Fantasy","Horror","Mystery","Romance","Sci-Fi","Thriller","War","Western"];
 async function moviesTab(q){
  const token=currentToken(),genre=q.get("g")||"",initialSearch=(q.get("s")||"").trim();
- app.innerHTML=`<section class="ap-page"><div class="ap-head"><div><p class="ap-kicker">X-LUNAR · MOVIES</p><h1 class="ph-title">Find your next movie</h1><p class="mu">Browse or search every movie and stream it from fast sources.</p></div><span class="ap-live"><i></i> LIVE CATALOG</span></div>
+ app.innerHTML=`<section class="ap-page"><div class="ap-head"><div><p class="ap-kicker">XINEMA · MOVIES</p><h1 class="ph-title">Find your next movie</h1><p class="mu">Browse or search every movie and stream it from fast sources.</p></div><span class="ap-live"><i></i> LIVE CATALOG</span></div>
  <form id="apSearch" class="ap-search"><span aria-hidden="true">${ic("search")}</span><input id="apQuery" type="search" placeholder="Search all movies…" value="${esc(initialSearch)}" autocomplete="off"><button class="btn" type="submit">Search</button></form>
  <div class="ap-toolbar"><label class="mu" for="apGenre">Genre</label><select id="apGenre" class="chap-select"><option value="">All genres</option></select><span class="ap-count" id="apCount">Loading catalog…</span></div>
  <div class="grid" id="cg"></div><p class="empty" id="cs2">Loading movies…</p><button class="btn g more" id="cm" hidden>Load more</button>
@@ -339,7 +339,7 @@ async function movieView(rawId){
    store.touch({cat:"movie",id:m.id,title,cover});window.XLRes?.watching({cat:"movie",id:m.id,title,cover});
    app.innerHTML=`<div class="ap-detail"><a class="back" href="#/movies">${ic("arrow")} Back to movies</a><div class="ap-detail-head">${cover?safeImg(cover,"","ap-poster"):""}<div><p class="ap-kicker">NOW PLAYING</p><h1 class="dt">${esc(title)}</h1><p class="mu">${esc([m.year,m.format].filter(Boolean).join(" · ")||"Movie")}</p><button class="btn g" id="sv">${saved?ic("check")+" Saved":"Save"}</button></div></div>
    <div class="ap-watch-head"><h2>Watch movie</h2>${embed?`<div class="ap-player-actions"><button class="btn g" id="apReload" type="button">${ic("refresh")} Reload player</button><button class="btn" id="apFullscreen" type="button">${ic("full")} Fullscreen</button></div>`:""}</div>
-   <div class="ap-player-wrap" id="apPlayerWrap">${embed?`<iframe class="ap-player" id="apFrame" title="${esc(title)} player" src="${esc(embed)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="apPlayerLoading"><span class="spin"></span><span>Loading player inside Xinema…</span><small>If it stays blank, this stream provider may block embedded playback.</small></div>`:`<div class="empty">No stream server is available right now. Please try again later.</div>`}</div>
+   <div class="ap-player-wrap" id="apPlayerWrap">${embed?`<iframe class="ap-player" id="apFrame" title="${esc(title)} player" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="apPlayerLoading"><span class="spin"></span><span>Loading player inside Xinema…</span><small>If it stays blank, this stream provider may block embedded playback.</small></div>`:`<div class="empty">No stream server is available right now. Please try again later.</div>`}</div>
    <p class="mu ap-footnote">The player stays inside Xinema. Playback depends on the third-party provider; some providers block in-app embedding or may not have a working stream for this title.</p></div>`;
    const sv=$("#sv");if(sv)sv.onclick=e=>{const on=store.toggle({cat:"movie",id:m.id,title,cover});e.currentTarget.innerHTML=on?ic("check")+" Saved":"Save"};
    if(m.soon){$(".ap-watch-head")?.remove();$("#apPlayerWrap").outerHTML=soonBlock(x0(m.raw?.release_date),"movie");$(".ap-footnote")?.remove();return}
@@ -347,7 +347,7 @@ async function movieView(rawId){
    if(frame&&loadingEl){frame.addEventListener("load",()=>{loadingEl.classList.add("is-loaded")});}
    if(frame&&reload)reload.onclick=()=>{if(loadingEl)loadingEl.classList.remove("is-loaded");try{const u=new URL(frame.src);u.searchParams.set("nyra_reload",String(Date.now()));frame.src=u.toString()}catch{frame.src=embed}};
    if(frame&&full)full.onclick=async()=>{try{if(frame.requestFullscreen)await frame.requestFullscreen();else if(frame.webkitRequestFullscreen)frame.webkitRequestFullscreen()}catch{}}
-   {const raw=m.raw||{};let ids={imdb:raw.imdb_id||"",tmdb:raw.tmdb_id||null};if(!ids.imdb&&!ids.tmdb){ids=await titleIds(title,m.year).catch(()=>ids);if(stale(token))return}const extra=movieList(ids.tmdb||"",ids.imdb||""),list=embed?[{label:"AnyPlay",url:embed},...extra]:extra;embedSwitch($("#apPlayerWrap"),title,list,{autoPick:!embed})}
+   {const raw=m.raw||{};let ids={imdb:raw.imdb_id||"",tmdb:raw.tmdb_id||null};if(!ids.tmdb){const found=await titleIds(title,m.year).catch(()=>({}));if(stale(token))return;ids={imdb:ids.imdb||found.imdb||"",tmdb:ids.tmdb||found.tmdb||null}}embedSwitch($("#apPlayerWrap"),title,movieList(ids.tmdb||"",ids.imdb||""),{autoPick:true})}
    return;
   }
   const free=isFreeId(rawId);let info,iaJson=null;
@@ -367,19 +367,10 @@ async function movieView(rawId){
  const sv=$("#sv");if(sv)sv.onclick=e=>{const on=store.toggle({cat:"movie",id:rawId,title:info.title,cover:info.cover});e.currentTarget.innerHTML=on?ic("check")+" Saved":"Save"};
  const td=$("#translateDesc");if(td)td.onclick=async()=>{td.disabled=true;td.textContent="Translating…";td.closest(".translation-box").querySelector(".translation-text").textContent=await translateText(info.desc,"en","auto");td.textContent="Translated"};
  if(info.soon){$("#watchBox").innerHTML=soonBlock(x0(info.released),"movie");return}
- if(free){mountStreamLab($("#labBox"),info,iaJson);titleIds(info.title,info.year).then(ids=>{if(stale(token))return;const box=document.createElement("div");box.className="ap-player-wrap";$("#labBox")?.after(box);embedSwitch(box,info.title,movieList(ids.tmdb||"",ids.imdb||""),{autoPick:false})}).catch(()=>{});return}
+ if(free){const lab=$("#labBox");if(lab)lab.innerHTML='<p class="mu">Looking for this title on CinemaOS…</p>';titleIds(info.title,info.year).then(ids=>{if(stale(token))return;const box=document.createElement("div");box.className="ap-player-wrap";$("#labBox")?.after(box);embedSwitch(box,info.title,movieList(ids.tmdb||"",ids.imdb||""),{autoPick:true})}).catch(()=>{if(!stale(token)&&lab)lab.innerHTML='<p class="mu">CinemaOS could not match this title.</p>'});return}
  try{const mt=await cineMeta(rawId);const eb=$("#embBox");if(!stale(token)&&eb){eb.innerHTML='<h2>Stream</h2><div class="ap-player-wrap" id="embWrap"></div>';embedSwitch($("#embWrap"),info.title,movieList(mt.moviedb_id,rawId),{autoPick:true});const wb=$("#watchBox");if(wb){wb.hidden=true;if(wb.previousElementSibling?.tagName==="H2")wb.previousElementSibling.hidden=true}}}catch{}
  const fb=$("#freeBox");
- const none=()=>{if(!stale(token)&&fb)fb.innerHTML=`<p class="mu">No free, legal full-length copy was found for this title. Xinema only streams films that are free to watch.</p>${ext(jw,"Find where to watch")}`};
- try{
-  const hit=await iaFindFree(info.title,info.year);
-  if(stale(token)||!fb)return;
-  if(!hit)return none();
-  fb.innerHTML=`<p class="mu">A free, legal full-length copy is available.</p><div id="labBox"></div>`;
-  const j=await iaMeta(hit.id.slice(3));if(stale(token))return;
-  mountStreamLab($("#labBox"),iaInfo(j,hit.id.slice(3)),j);
- }catch(e){console.warn(e);none()}
-}
+ if(fb)fb.innerHTML=`<p class="mu">Only CinemaOS playback is enabled. Use “Where to watch” to find official availability outside Xinema.</p>${ext(jw,"Where to watch")}`;}
 
 /* ============================================================
    Anime episode player: CinemaOS / VidPlay / VidStream embeds with switching.
@@ -389,7 +380,7 @@ async function movieView(rawId){
    t = TMDB id, s = season, e = episode.
    ============================================================ */
 const ANIME_SERVERS=[
- {key:"cinemaos",label:"Server 1",url:(t,s,e)=>`https://cinemaos.live/player/${t}/${s}/${e}`}
+ {key:"cinemaos",label:"CinemaOS",url:(t,s,e)=>`https://cinemaos.live/player/${t}/${s}/${e}`}
 ];
 const normT=x=>String(x||"").toLowerCase().replace(/\b(season|part|cour|the|\d+(st|nd|rd|th))\b/g,"").replace(/[^a-z0-9]+/g,"");
 const seasonOf=m=>{const r=/season\s*(\d+)|(\d+)(?:st|nd|rd|th)\s*season/i,x=[m.title,m.romaji].map(t=>r.exec(t||"")).find(Boolean);return x?Number(x[1]||x[2])||1:1};
@@ -432,8 +423,8 @@ async function idMapExternal(m){
  for(const t of tries){try{const r=await t();reached=true;if(r?.tmdb){out=r;break}}catch{}}
  return{...(out||{}),reached};
 }
-const AM_KEY=id=>"nyra:am:"+id;
-const animeMap=m=>cached("am:"+m.id,864e5,async()=>{
+const AM_KEY=id=>"nyra:am:v2:"+id;
+const animeMap=m=>cached("am:v2:"+m.id,864e5,async()=>{
  try{const o=JSON.parse(localStorage.getItem(AM_KEY(m.id))||"null");if(o?.tmdb)return o}catch{}
  const isMovie=m.format==="MOVIE",k=isMovie?"movie":"series";let map=null,reached=false;
  /* 1) AniList/MAL id mapping is the most reliable link, so it goes first */
@@ -445,6 +436,8 @@ const animeMap=m=>cached("am:"+m.id,864e5,async()=>{
  /* 2) exact title match in the stream catalog, only if the id services have nothing */
  if(!map?.tmdb){try{const f=await cineFind(titleVariants(m),isMovie?["movie","series"]:["series","movie"]);reached=reached||f.reached;if(f.pick){const b=await cineBuild(f.pick.id,f.kind);if(b?.tmdb)map=b}}catch{}}
  if(!map?.tmdb&&!reached)throw new Error("stream catalog unreachable");
+ // Long-running anime use AniList episode totals as one continuous sequence, not TMDB season splits.
+ if(map?.tmdb&&map.kind==="series"&&Number(m.eps)>=100)map={...map,seasons:{1:Number(m.eps)}};
  return map?.tmdb?map:null;
 });
 /* Shown when no automatic match exists: search the stream catalog by hand; the pick is remembered. */
@@ -515,7 +508,7 @@ async function animeWatch(id,m,token){
  const seasonNums=Object.keys(map.seasons).map(Number).sort((a,b)=>a-b);if(!seasonNums.length)seasonNums.push(1);
  const S={s:seasonNums.includes(saved.s)?saved.s:(seasonNums.includes(seasonOf(m))?seasonOf(m):seasonNums[0]),e:saved.e||1,r:0};
  const srv=ANIME_SERVERS[0],epCount=s=>map.seasons[s]||m.eps||24,RANGE=50;
- const absN=(s,e)=>e; // numbering restarts each season
+ const absN=(s,e)=>e; // AniList canonical numbering for long-running titles
  app.innerHTML=`<a class="back" href="#/anime/${id}">${ic("arrow")} ${esc(m.title)}</a>
  <div class="ap-watch-head"><div><h2>${esc(m.title)}</h2><div class="ep-now" id="aLbl"></div></div><div class="ap-player-actions"><button class="btn g" id="aReload" type="button">${ic("refresh")}</button><button class="btn" id="aFs" type="button">${ic("full")} Fullscreen</button></div></div>
  <div class="ap-player-wrap" id="aWrap"></div>
@@ -558,24 +551,15 @@ async function animeWatch(id,m,token){
    no allowlists to update.  t = TMDB id, i = IMDb id.
    ============================================================ */
 const MOVIE_SERVERS=[
- {key:"vidsrc",label:"Server 1",url:(t,i)=>(i||t)?`https://vidsrc.to/embed/movie/${i||t}`:""},
- {key:"vidup",label:"Server 2",url:(t,i)=>(i||t)?`https://vidup.to/movie/${i||t}?autoPlay=true`:""},
- {key:"vidapi",label:"Server 3",url:t=>t?`https://vaplayer.ru/embed/movie/${t}`:""},
- {key:"yapgrid",label:"Server 4",url:t=>t?`https://yapgrid.com/embed/movie/${t}`:""},
- {key:"videasy",label:"Server 5",url:t=>t?`https://player.videasy.net/movie/${t}`:""},
- {key:"vidking",label:"Server 6",url:t=>t?`https://www.vidking.net/embed/movie/${t}`:""},
- {key:"vidlink",label:"Server 7",url:t=>t?`https://vidlink.pro/movie/${t}`:""},
- {key:"vidsrccc",label:"Server 8",url:t=>t?`https://vidsrc.cc/v2/embed/movie/${t}`:""},
- {key:"2embed",label:"Server 9",url:(t,i)=>(i||t)?`https://www.2embed.cc/embed/${i||t}`:""},
- {key:"moviesapi",label:"Server 10",url:t=>t?`https://moviesapi.club/movie/${t}`:""},
- {key:"embedsu",label:"Server 11",url:t=>t?`https://embed.su/embed/movie/${t}`:""}
+ {key:"cinemaos",label:"CinemaOS",url:t=>t?`https://cinemaos.live/player/${t}`:""}
 ];
 const movieList=(t,i)=>MOVIE_SERVERS.map(s=>({label:s.label,url:s.url(t||"",i||"")})).filter(s=>s.url);
 const warmHosts=urls=>{const have=new Set([...document.querySelectorAll('link[rel=preconnect]')].map(l=>l.href));let n=0;for(const u of urls){try{const o=new URL(u).origin;if(have.has(o+'/')||have.has(o)||n>=8)continue;have.add(o);n++;const l=document.createElement('link');l.rel='preconnect';l.href=o;l.crossOrigin='';document.head.appendChild(l)}catch{}}};
 const BEST_KEY='nyra:bestsrv',bestGet=()=>{try{return localStorage.getItem(BEST_KEY)||''}catch{return''}},bestPut=l=>{try{localStorage.setItem(BEST_KEY,l)}catch{}};
 const probeMs=(url,limit=2500)=>new Promise(res=>{const t0=performance.now(),c=new AbortController(),to=setTimeout(()=>{c.abort();res(Infinity)},limit);fetch(url,{mode:"no-cors",cache:"no-store",credentials:"omit",signal:c.signal}).then(()=>{clearTimeout(to);res(Math.round(performance.now()-t0))}).catch(()=>{clearTimeout(to);res(Infinity)})});
 function embedSwitch(wrap,title,list,{autoPick=false,first=0}={}){
- if(!wrap||!list.length)return;
+ if(!wrap)return;
+ if(!list.length){wrap.innerHTML='<div class="empty">CinemaOS could not match this title to a playable movie.</div>';return;}
  const panel=document.createElement("div");panel.className="srv-panel";
  panel.innerHTML='<div class="srv-head"><div><b>Servers</b><small class="bs-status">Ready</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn bs-btn" type="button">'+ic("bolt")+' Find best server</button></div></div><div class="srv-list bs-list"></div>';
  warmHosts(list.map(s=>s.url));wrap.after(panel);const lst=panel.querySelector(".bs-list"),st=panel.querySelector(".bs-status"),sb=panel.querySelector(".bs-btn");
@@ -600,6 +584,7 @@ function embedSwitch(wrap,title,list,{autoPick=false,first=0}={}){
  lst.onclick=e=>{const b=e.target.closest("button[data-i]");if(b){tried=new Set();pick(Number(b.dataset.i))}};
  sb.onclick=async()=>{const b=await scan();if(b!=null){tried=new Set();pick(b)}};
  draw();
+ if(list.length===1){rank=[0];lat=[0];sb.hidden=true;st.textContent="CinemaOS";draw();pick(0);return}
  if(autoPick){wrap.innerHTML='<div class="ap-player-loading"><span class="spin"></span><span>Finding the fastest server…</span></div>';scan().then(b=>pick(b??first))}
  else scan().then(b=>{if(b!=null&&(lat[active]===Infinity||lat[active]>lat[b]*2+150))pick(b)});
 }

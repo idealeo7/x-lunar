@@ -31,7 +31,12 @@ pub fn host_of(url: &str) -> Option<String> {
 }
 
 fn matches(host: &str, domain: &str) -> bool {
-    host == domain || host.ends_with(&format!(".{domain}"))
+    if host == domain {
+        return true;
+    }
+    host.strip_suffix(domain)
+        .map(|prefix| prefix.ends_with('.'))
+        .unwrap_or(false)
 }
 
 impl Filter {

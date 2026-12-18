@@ -12,7 +12,7 @@ Get the latest build from the **Releases** page:
 
 - **Anime, movies and series** from a rounded tab bar at the bottom.
 - **Genre chips** on Movies and Series.
-- **Servers button:** tap it to open the stream server list. Servers are named Server 1, Server 2, and so on.
+- **Playback:** CinemaOS is the only playback provider.
 - **Ad blocking** that leaves stream providers alone, so streams keep playing.
 - **Settings menu:** each section opens on its own page, with colours, button style and motion.
 - **Saved titles** and cleared-cache controls under Settings > Data.
@@ -21,7 +21,7 @@ Get the latest build from the **Releases** page:
 
 - **Anime, movies and series** from a rounded tab bar at the bottom.
 - **Genre chips** on Movies and Series.
-- **Servers button:** tap it to open the list of stream servers. Servers are named Server 1, Server 2, and so on.
+- **Playback:** CinemaOS is the only playback provider.
 - **Strict ad blocking:**
   - Blocks ad, popup and tracker requests from known networks.
   - Denies all popups and `window.open` calls.

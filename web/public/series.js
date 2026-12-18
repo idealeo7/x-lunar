@@ -2,20 +2,11 @@
 /* ============================================================
    Series (TV shows)
    - Catalog / seasons / episodes : Cinemeta (public, no API key)
-   - Playback                     : third-party embed servers with switching + failover
-   EDIT HERE: change a server's URL pattern or add one. t = TMDB id, i = IMDb id, s = season, e = episode.
+   - Playback                     : CinemaOS only
+   t = TMDB id, i = IMDb id, s = season, e = episode.
    ============================================================ */
 const SERIES_SERVERS=[
- {label:"Server 1",url:(t,i,s,e)=>(i||t)?`https://vidsrc.to/embed/tv/${i||t}/${s}/${e}`:""},
- {label:"Server 2",url:(t,i,s,e)=>t?`https://vidup.to/tv/${t}/${s}/${e}?autoPlay=true`:""},
- {label:"Server 3",url:(t,i,s,e)=>t?`https://vidlink.pro/tv/${t}/${s}/${e}`:""},
- {label:"Server 4",url:(t,i,s,e)=>t?`https://vidsrc.cc/v2/embed/tv/${t}/${s}/${e}`:""},
- {label:"Server 5",url:(t,i,s,e)=>t?`https://player.videasy.net/tv/${t}/${s}/${e}`:""},
- {label:"Server 6",url:(t,i,s,e)=>t?`https://www.vidking.net/embed/tv/${t}/${s}/${e}`:""},
- {label:"Server 7",url:(t,i,s,e)=>t?`https://cinemaos.live/player/${t}/${s}/${e}`:""},
- {label:"Server 8",url:(t,i,s,e)=>(i||t)?`https://www.2embed.cc/embedtv/${i||t}&s=${s}&e=${e}`:""},
- {label:"Server 9",url:(t,i,s,e)=>t?`https://moviesapi.club/tv/${t}-${s}-${e}`:""},
- {label:"Server 10",url:(t,i,s,e)=>t?`https://embed.su/embed/tv/${t}/${s}/${e}`:""}
+ {label:"CinemaOS",url:(t,i,s,e)=>t?`https://cinemaos.live/player/${t}/${s}/${e}`:""}
 ];
 const SERIES_GENRES=["Action","Adventure","Animation","Comedy","Crime","Documentary","Drama","Family","Fantasy","History","Horror","Mystery","Reality-TV","Romance","Sci-Fi","Thriller","War","Western"];
 const serCard=m=>m&&IMDB_ID.test(m.id||"")?{id:m.id,cat:"series",title:m.name||"Untitled",cover:MP_POSTER(m.id),year:parseInt(m.releaseInfo||m.year)||"",score:m.imdbRating?Math.round(parseFloat(m.imdbRating)*10):0,format:(m.genres||[])[0]||"Series",soon:isFuture(m.released,m.releaseInfo||m.year)}:null;
@@ -36,11 +27,11 @@ const seriesMeta=id=>cached("sm:"+id,600000,async()=>{
 
 async function seriesTab(q){
  const token=currentToken(),genre=q.get("g")||"",initialSearch=(q.get("s")||"").trim();
- app.innerHTML=`<section class="ap-page"><div class="ap-head"><div><p class="ap-kicker">X-LUNAR · SERIES</p><h1 class="ph-title">Find your next series</h1><p class="mu">Browse or search TV series, pick a season and episode, and stream.</p></div><span class="ap-live"><i></i> LIVE CATALOG</span></div>
+ app.innerHTML=`<section class="ap-page"><div class="ap-head"><div><p class="ap-kicker">XINEMA · SERIES</p><h1 class="ph-title">Find your next series</h1><p class="mu">Browse or search TV series, pick a season and episode, and stream.</p></div><span class="ap-live"><i></i> LIVE CATALOG</span></div>
  <form id="srSearch" class="ap-search"><span aria-hidden="true">${ic("search")}</span><input id="srQuery" type="search" placeholder="Search all series…" value="${esc(initialSearch)}" autocomplete="off"><button class="btn" type="submit">Search</button></form>
  <div class="ap-toolbar"><label class="mu" for="srGenre">Genre</label><select id="srGenre" class="chap-select"><option value="">All genres</option>${SERIES_GENRES.map(g=>`<option value="${esc(g)}" ${g.toLowerCase()===genre.toLowerCase()?"selected":""}>${esc(g)}</option>`).join("")}</select><span class="ap-count" id="srCount"></span></div>
  <div class="grid" id="cg"></div><p class="empty" id="cs2">Loading series…</p><button class="btn g more" id="cm" hidden>Load more</button>
- <p class="ap-footnote">Streams are provided by third-party embed services. Availability can vary by title and region.</p></section>`;
+ <p class="ap-footnote">Playback uses CinemaOS only. Availability depends on the title and provider.</p></section>`;
  const grid=$("#cg"),st=$("#cs2"),btn=$("#cm"),sel=$("#srGenre"),input=$("#srQuery"),count=$("#srCount");
  let all=[],busy=false,more=true,term=initialSearch,seq=0,timer=0;
  const draw=()=>{grid.innerHTML=all.map(cardHTML).join("");st.hidden=all.length>0;if(!all.length)st.textContent="No series found.";count.textContent=all.length?`${all.length} shown`:"";btn.hidden=busy||!more||!all.length};
@@ -92,7 +83,7 @@ async function seriesView(rawId){
  <div class="srv-panel"><div class="srv-head"><div><b>Servers</b><small>If a server is blank or wrong, try another.</small></div></div><div class="srv-list" id="sSrvList"></div></div>
  <section class="ep-panel"><div class="ep-head"><b>Episodes</b><span class="mu" id="sCount"></span></div><div class="ep-seasons" id="sSeasons"></div><div class="ep-ranges" id="sRanges"></div><div class="ep-grid" id="sGrid"></div></section>
  ${meta.description?`<section class="ap-about"><h2>About</h2><p style="max-width:70ch;white-space:pre-line">${esc(meta.description)}</p></section>`:""}
- <p class="mu ap-footnote">Playback depends on third-party providers; some may not have a working stream for every episode.</p></div>`;
+ <p class="mu ap-footnote">Playback uses CinemaOS only; availability depends on the title.</p></div>`;
  const wrap=$("#sWrap");let ft=0;
  warmHosts(SERIES_SERVERS.map(s=>s.url(tmdb,imdb,1,1)).filter(Boolean));
  const srvList=()=>SERIES_SERVERS.map((s,i)=>({i,label:s.label,url:s.url(tmdb,imdb,S.s,S.e)})).filter(x=>x.url);
@@ -126,13 +117,5 @@ async function seriesView(rawId){
  const firstVisit=saved.srv==null;
  if(firstVisit){const pi=SERIES_SERVERS.findIndex(x=>x.label===bestGet());if(pi>=0)S.srv=pi}
  render(); // the stream starts right away on the saved episode (or S1E1)
- if(firstVisit){
-  // race every server in the background; only move off the starting server if it did not answer at all
-  Promise.all(SERIES_SERVERS.map(x=>{const u=x.url(tmdb,imdb,S.s,S.e);return u?probeMs(u):Infinity})).then(lat=>{
-   if(stale(token))return;
-   const order=lat.map((l,i)=>i).filter(i=>lat[i]!==Infinity).sort((x,y)=>lat[x]-lat[y]);if(!order.length)return;
-   bestPut(SERIES_SERVERS[order[0]].label);
-   const ld=$("#sLoad");if(lat[S.srv]===Infinity&&ld&&!ld.classList.contains("is-loaded")){S.srv=order[0];render()}
-  }).catch(()=>{});
- }
+
 }
