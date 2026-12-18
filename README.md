@@ -15,6 +15,8 @@ Only download builds from the official Xinema repository.
 
 ## Features
 
+The home-page hero branding is **Xinema**. On Windows, press **F11** to toggle full-screen mode.
+
 ### Browse and discover
 - Browse **anime, movies, and series** from the main navigation.
 - Search for titles.
