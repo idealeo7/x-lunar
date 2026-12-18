@@ -15,7 +15,7 @@ use std::borrow::Cow;
 use tao::{
     dpi::LogicalSize,
     event::{ElementState, Event, WindowEvent},
-    keyboard::{Key, KeyCode, NamedKey},
+    keyboard::KeyCode,
     event_loop::{ControlFlow, EventLoop},
     window::{Fullscreen, WindowBuilder},
 };
@@ -81,7 +81,7 @@ fn main() -> wry::Result<()> {
                 WindowEvent::KeyboardInput { event, .. }
                     if event.state == ElementState::Pressed
                         && !event.repeat
-                        && (event.physical_key == KeyCode::F11 || event.logical_key == Key::Named(NamedKey::F11)) =>
+                        && event.physical_key == KeyCode::F11 =>
                 {
                     // F11 toggles borderless fullscreen on and off.
                     if window.fullscreen().is_some() {
