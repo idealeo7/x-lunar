@@ -162,7 +162,7 @@ let routeSeq=0;const currentToken=()=>routeSeq;const stale=t=>t!==routeSeq;
 async function home(){
  const token=currentToken();loading();
  const ids=["hero","tm","ta","ts","orbit","cont","pick","byw","sa","rm","rs"];let built=false,ok=0,err=null;
- const slot=(k,h)=>{if(stale(token))return;if(!built){built=true;app.innerHTML=`<div class="brand"><span class="wm big" aria-label="${APP_NAME}"><b class="x">X</b><i class="d"></i><span class="l">LUNAR</span></span><p>Anime <i></i> Movies <i></i> Series</p></div>`+ids.map(x=>x==="orbit"?'<div id="orbit-dash"></div>':`<div id="h-${x}"></div>`).join("")}const el=$("#h-"+k);if(el)el.innerHTML=h};
+ const slot=(k,h)=>{if(stale(token))return;if(!built){built=true;app.innerHTML=`<div class="brand"><span class="wm big" aria-label="${APP_NAME}"><b class="x">X</b><i class="d"></i><span class="l">INEMA</span></span><p>Anime <i></i> Movies <i></i> Series</p></div>`+ids.map(x=>x==="orbit"?'<div id="orbit-dash"></div>':`<div id="h-${x}"></div>`).join("")}const el=$("#h-"+k);if(el)el.innerHTML=h};
  const live=a=>(a||[]).filter(c=>c&&!c.soon);
  const cont=store.get().cont;
  const first=()=>{if(!ok&&cont.length)slot("cont",rowHTML("Continue",cont))};
