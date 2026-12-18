@@ -78,6 +78,20 @@ jobs:
           name: pc
           path: Xinema-pc.exe
 
+      - name: Build Windows setup wizard
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler was not found at $iscc" }
+          & $iscc /DAppVersion=33.0.0 installer\Xinema.iss
+          if (!(Test-Path "installer\Xinema-Setup.exe")) { throw "Setup wizard was not produced" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-setup
+          path: installer/Xinema-Setup.exe
+
   release:
     needs: [apk, exe]
     runs-on: ubuntu-latest
@@ -98,8 +112,8 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release delete "$TAG" --yes --cleanup-tag
           fi
-          gh release create "$TAG" dist/Xinema-android.apk dist/Xinema-pc.exe \
+          gh release create "$TAG" dist/Xinema-android.apk dist/Xinema-pc.exe dist/Xinema-Setup.exe \
             --title "Xinema build ${BUILD}" \
-            --notes "Xinema for Android (.apk) and Windows (.exe). Built from ${GITHUB_SHA}." \
+            --notes "Xinema for Android (.apk), portable Windows (.exe), and Windows installer (Xinema-Setup.exe). Built from ${GITHUB_SHA}." \
             --target "${GITHUB_SHA}" --latest
           gh release edit "$TAG" --prerelease=false
