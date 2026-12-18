@@ -37,5 +37,3 @@ Source: "Xinema-pc.exe"; DestDir: "{app}"; Flags: ignoreversion
 Name: "{group}\Xinema"; Filename: "{app}\{#MyAppExeName}"
 Name: "{autodesktop}\Xinema"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
-[Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "Launch Xinema"; Flags: postinstall nowait skipifsilent
