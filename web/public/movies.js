@@ -405,7 +405,8 @@ const titleVariants=m=>{
  }
  return [...new Set(out.map(x=>(x||"").trim()).filter(x=>x.length>1))].slice(0,6);
 };
-const cinePick=(ms,q)=>{const n=normT(q);ms=(ms||[]).filter(x=>IMDB_ID.test(x.id||""));return ms.find(x=>normT(x.name)===n)||ms.find(x=>{const k=normT(x.name);return k.length>=4&&n.length>=4&&(n.includes(k)||k.includes(n))})||null};
+/* Exact normalized title only: substring matching let "One Piece" pick "One Piece Film Red". */
+const cinePick=(ms,q)=>{const n=normT(q);if(n.length<2)return null;ms=(ms||[]).filter(x=>IMDB_ID.test(x.id||""));return ms.find(x=>normT(x.name)===n)||null};
 async function cineFind(names,kinds){
  let reached=false;
  for(const kind of kinds){
@@ -433,12 +434,15 @@ async function idMapExternal(m){
 const AM_KEY=id=>"nyra:am:"+id;
 const animeMap=m=>cached("am:"+m.id,864e5,async()=>{
  try{const o=JSON.parse(localStorage.getItem(AM_KEY(m.id))||"null");if(o?.tmdb)return o}catch{}
- const isMovie=m.format==="MOVIE";let map=null,reached=false;
- try{const f=await cineFind(titleVariants(m),isMovie?["movie","series"]:["series","movie"]);reached=f.reached;if(f.pick)map=await cineBuild(f.pick.id,f.kind)}catch{}
- if(!map?.tmdb){
-  const x=await idMapExternal(m).catch(()=>null);
-  if(x){reached=reached||x.reached;if(x.tmdb){const k=isMovie?"movie":"series",have=map?.seasons&&Object.keys(map.seasons).length;map={kind:k,imdb:map?.imdb||x.imdb||"",tmdb:x.tmdb,seasons:have?map.seasons:(x.season&&k==="series"?{[x.season]:m.eps||24}:{})}}}
- }
+ const isMovie=m.format==="MOVIE",k=isMovie?"movie":"series";let map=null,reached=false;
+ /* 1) AniList/MAL id mapping is the most reliable link, so it goes first */
+ const x=await idMapExternal(m).catch(()=>null);
+ if(x){reached=x.reached;if(x.tmdb){
+  map={kind:k,imdb:x.imdb||"",tmdb:x.tmdb,seasons:x.season&&k==="series"?{[x.season]:m.eps||24}:{}};
+  if(x.imdb&&k==="series"){try{const b=await cineBuild(x.imdb,k);if(b?.seasons&&Object.keys(b.seasons).length)map.seasons=b.seasons}catch{}}
+ }}
+ /* 2) exact title match in the stream catalog, only if the id services have nothing */
+ if(!map?.tmdb){try{const f=await cineFind(titleVariants(m),isMovie?["movie","series"]:["series","movie"]);reached=reached||f.reached;if(f.pick){const b=await cineBuild(f.pick.id,f.kind);if(b?.tmdb)map=b}}catch{}}
  if(!map?.tmdb&&!reached)throw new Error("stream catalog unreachable");
  return map?.tmdb?map:null;
 });

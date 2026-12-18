@@ -2559,7 +2559,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "x-lunar"
+name = "xinema"
 version = "33.0.0"
 dependencies = [
  "include_dir",

@@ -1,0 +1,52 @@
+"use strict";
+/* Visual pass 2: cursor spotlight on cards and menu buttons, and a soft reveal as items scroll into view.
+   Uses only opacity, filter and background, never transform, so card tilt keeps working.
+   Respects Settings > Style (3D motion) and reduced motion. */
+(()=>{
+const RM=matchMedia("(prefers-reduced-motion: reduce)"),FINE=matchMedia("(hover: hover) and (pointer: fine)");
+const on=()=>!RM.matches&&(window.XLFX?.is3d?.()??true);
+const root=document.documentElement;
+const SPOT_SEL=".card,.set-menu-btn";
+
+/* Spotlight follows the pointer inside each card */
+let raf=0,pending=null;
+document.addEventListener("pointermove",e=>{
+ if(!FINE.matches||!on())return;
+ const el=e.target?.closest?.(SPOT_SEL);
+ if(!el)return;
+ pending={el,x:e.clientX,y:e.clientY};
+ if(raf)return;
+ raf=requestAnimationFrame(()=>{
+  raf=0;if(!pending)return;
+  const {el,x,y}=pending;pending=null;
+  const r=el.getBoundingClientRect();
+  el.style.setProperty("--sx",(x-r.left)+"px");
+  el.style.setProperty("--sy",(y-r.top)+"px");
+  el.classList.add("spot");
+ });
+},{passive:true});
+document.addEventListener("pointerout",e=>{
+ const el=e.target?.closest?.(SPOT_SEL);
+ if(el&&!el.contains(e.relatedTarget))el.classList.remove("spot");
+},{passive:true});
+
+/* Soft reveal for items as they enter the viewport */
+const io="IntersectionObserver" in window?new IntersectionObserver(entries=>{
+ for(const en of entries)if(en.isIntersecting){en.target.classList.add("rv-in");io.unobserve(en.target)}
+},{rootMargin:"0px 0px -6% 0px",threshold:0.05}):null;
+const adopt=()=>{
+ if(!io||!on())return;
+ root.classList.add("js-rv");
+ document.querySelectorAll(".card:not([data-rv]),.set-menu-btn:not([data-rv])").forEach(el=>{
+  el.dataset.rv="1";el.classList.add("rv");io.observe(el);
+ });
+};
+let queued=0;
+const queue=()=>{if(queued)return;queued=requestAnimationFrame(()=>{queued=0;adopt()})};
+const app=document.getElementById("app");
+if(app&&"MutationObserver" in window)new MutationObserver(queue).observe(app,{childList:true,subtree:true});
+document.addEventListener("DOMContentLoaded",adopt);
+adopt();
+/* Safety net: never leave content hidden if observation stalls */
+setTimeout(()=>document.querySelectorAll(".rv:not(.rv-in)").forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)el.classList.add("rv-in")}),2500);
+})();
