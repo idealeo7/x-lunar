@@ -1,10 +1,10 @@
-name: Deploy Xinema website to GitHub Pages
+name: Deploy Xinema web app to GitHub Pages
 
 on:
   push:
-    branches: [xinema-website]
+    branches: [apk-build-33]
     paths:
-      - "website/**"
+      - "web/public/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -25,10 +25,12 @@ jobs:
         uses: actions/checkout@v4
       - name: Configure Pages
         uses: actions/configure-pages@v5
-      - name: Upload website artifact
+        with:
+          enablement: true
+      - name: Upload Xinema web app
         uses: actions/upload-pages-artifact@v3
         with:
-          path: website
+          path: web/public
 
   deploy:
     environment:
