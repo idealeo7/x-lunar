@@ -103,7 +103,7 @@ async function seriesView(rawId){
   if(!abs)S.v=S.s;
   epFocus(F);
   seen.add(S.s+"-"+S.e);
-  try{localStorage.setItem(KEY,JSON.stringify({s:S.s,e:S.e,srv:S.srv}));localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-3000)))}catch{}
+  try{localStorage.setItem(KEY,JSON.stringify({s:S.s,e:S.e,srv:S.srv}));localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-3000)))}catch{}window.XLRes?.watching({cat:"series",id,title,cover,s:S.s,e:S.e});
   store.touch({cat:"series",id,title,cover});
   const c=cur();$("#sLbl").textContent=`${abs?"Episode "+nOf()+" · ":""}${S.s===0?"Special":"Season "+S.s} · ${abs?"Ep ":"Episode "}${S.e}${c?.t?" · "+c.t:""}`;
   const fi=flat.findIndex(x=>x.s===S.s&&x.e===S.e),can=d=>{let i=fi+d;while(flat[i]?.soon)i+=d;return !!flat[i]};

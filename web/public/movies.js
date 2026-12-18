@@ -218,7 +218,7 @@ function mountStreamLab(box,info,j){
  function maybeStart(){
   if(S.cur||S.dead)return;const b=bestOf();if(!b)return;
   const all=cands.every(c=>c.status==="ok"||c.status==="bad"),el=performance.now()-S.t0;
-  if(all||el>=2800)start(b);
+  if(all||el>=2800)start(b,{t:window.XLRes?.resumeT?.()||0});
   else if(!S.timer)S.timer=setTimeout(()=>{S.timer=0;maybeStart()},2800-el);
  }
  async function test(c){
@@ -254,7 +254,8 @@ function mountStreamLab(box,info,j){
  video.addEventListener("waiting",()=>{clearTimeout(S.stallT);S.stallT=setTimeout(()=>{if(S.cur&&!S.dead&&!video.paused&&video.readyState<3)fail(S.cur,"Stalled")},12000)});
  ["playing","canplay","pause","seeked","ended"].forEach(ev=>video.addEventListener(ev,()=>clearTimeout(S.stallT)));
  video.addEventListener("play",()=>{S.played=true});
- video.addEventListener("timeupdate",()=>{S.lastT=video.currentTime});
+ video.addEventListener("timeupdate",()=>{S.lastT=video.currentTime;window.XLRes?.progress(video.currentTime)});
+ video.addEventListener("ended",()=>window.XLRes?.ended());
  box.addEventListener("click",e=>{
   const u=e.target.closest(".use");
   if(u&&!u.disabled){const c=cands[Number(u.dataset.k)];if(c&&c.status==="ok"&&S.cur!==c){S.skip.delete(c.k);start(c,{resume:!video.paused||S.played,t:video.currentTime||S.lastT})}return}
@@ -335,7 +336,7 @@ async function movieView(rawId){
   if(String(rawId).startsWith("ap-")){
    const id=String(rawId).slice(3),m=await apMovieById(id);if(stale(token))return;
    const title=m.title||"Movie",cover=m.cover||"",saved=store.has("movie",m.id),embed=m.embed;
-   store.touch({cat:"movie",id:m.id,title,cover});
+   store.touch({cat:"movie",id:m.id,title,cover});window.XLRes?.watching({cat:"movie",id:m.id,title,cover});
    app.innerHTML=`<div class="ap-detail"><a class="back" href="#/movies">${ic("arrow")} Back to movies</a><div class="ap-detail-head">${cover?safeImg(cover,"","ap-poster"):""}<div><p class="ap-kicker">NOW PLAYING</p><h1 class="dt">${esc(title)}</h1><p class="mu">${esc([m.year,m.format].filter(Boolean).join(" · ")||"Movie")}</p><button class="btn g" id="sv">${saved?ic("check")+" Saved":"Save"}</button></div></div>
    <div class="ap-watch-head"><h2>Watch movie</h2>${embed?`<div class="ap-player-actions"><button class="btn g" id="apReload" type="button">${ic("refresh")} Reload player</button><button class="btn" id="apFullscreen" type="button">${ic("full")} Fullscreen</button></div>`:""}</div>
    <div class="ap-player-wrap" id="apPlayerWrap">${embed?`<iframe class="ap-player" id="apFrame" title="${esc(title)} player" src="${esc(embed)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="apPlayerLoading"><span class="spin"></span><span>Loading player inside Xinema…</span><small>If it stays blank, this stream provider may block embedded playback.</small></div>`:`<div class="empty">No stream server is available right now. Please try again later.</div>`}</div>
@@ -353,7 +354,7 @@ async function movieView(rawId){
  if(free){const id=rawId.slice(3);iaJson=await iaMeta(id);info=iaInfo(iaJson,id)}
  else{if(!IMDB_ID.test(rawId))throw new Error("This movie is unavailable");info=cineInfo(await cineMeta(rawId))}
  if(stale(token))return;
- store.touch({cat:"movie",id:rawId,title:info.title,cover:info.cover});
+ store.touch({cat:"movie",id:rawId,title:info.title,cover:info.cover});window.XLRes?.watching({cat:"movie",id:rawId,title:info.title,cover:info.cover});
  const saved=store.has("movie",rawId);
  const meta=[info.year,info.runtime,info.rating&&"IMDb "+info.rating].filter(Boolean);
  const jw=`https://www.justwatch.com/us/search?q=${encodeURIComponent(info.title)}`;
@@ -533,7 +534,7 @@ async function animeWatch(id,m,token){
  const render=()=>{
   if(S.e>epCount(S.s))S.e=1;S.r=Math.floor((S.e-1)/RANGE);
   seen.add(S.s+"-"+S.e);
-  try{localStorage.setItem(KEY,JSON.stringify({s:S.s,e:S.e}));localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-2000)))}catch{}
+  try{localStorage.setItem(KEY,JSON.stringify({s:S.s,e:S.e}));localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-2000)))}catch{}window.XLRes?.watching({cat:"anime",id,title:m.title,cover:m.cover,s:S.s,e:S.e});
   $("#aLbl").textContent=`Season ${S.s} · Episode ${S.e}`;
   $("#aPrev").disabled=S.s===seasonNums[0]&&S.e<=1;
   $("#aNext").disabled=S.s===seasonNums[seasonNums.length-1]&&S.e>=epCount(S.s);

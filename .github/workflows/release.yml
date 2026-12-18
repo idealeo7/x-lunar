@@ -93,9 +93,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="xinema-${GITHUB_RUN_NUMBER}"
+          BUILD=$(grep -o 'XL_BUILD=[0-9]*' web/public/version.js | grep -o '[0-9]*$')
+          TAG="xinema-${BUILD}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release delete "$TAG" --yes --cleanup-tag
+          fi
           gh release create "$TAG" dist/Xinema-android.apk dist/Xinema-pc.exe \
-            --title "Xinema ${GITHUB_RUN_NUMBER}" \
+            --title "Xinema build ${BUILD}" \
             --notes "Xinema for Android (.apk) and Windows (.exe). Built from ${GITHUB_SHA}." \
             --target "${GITHUB_SHA}" --latest
           gh release edit "$TAG" --prerelease=false
