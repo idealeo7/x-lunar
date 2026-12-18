@@ -6,7 +6,7 @@
 #define MyAppExeName "Xinema-pc.exe"
 
 [Setup]
-AppId={{A8C1E7D2-7B9A-4B63-92D4-XINEMA330001}
+AppId={{A8C1E7D2-7B9A-4B63-92D4-31E4A3300001}
 AppName={#MyAppName}
 AppVersion={#AppVersion}
 AppPublisher={#MyAppPublisher}
@@ -15,7 +15,6 @@ DefaultGroupName=Xinema
 DisableProgramGroupPage=yes
 OutputDir=.
 OutputBaseFilename=Xinema-Setup
-SetupIconFile=
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
